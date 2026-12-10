@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مساعدي</title>
+<meta name="theme-color" content="#0f5132">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1d1d1b; --muted:#6b6b66;
+    --green:#0f5132; --green2:#198754; --red:#b42318; --line:#e4e0d6; --soft:#e9f3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;font-size:20px;line-height:1.5}
+  main{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+  header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  h1{font-size:30px;margin:0;font-weight:800;color:var(--green)}
+  .today{color:var(--muted);font-size:17px}
+  .banner{background:#fff4e5;border:1px solid #f5c26b;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:18px}
+  .mic-wrap{text-align:center;margin:22px 0 8px}
+  #mic{width:190px;height:190px;border-radius:50%;border:0;background:var(--green2);color:#fff;
+    box-shadow:0 10px 30px rgba(25,135,84,.35);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    transition:transform .15s, background .2s}
+  #mic:active{transform:scale(.96)}
+  #mic svg{width:84px;height:84px}
+  #mic.listening{background:var(--red);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.5)}70%{box-shadow:0 0 0 28px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+  .hint{font-size:22px;font-weight:700;margin-top:14px}
+  .example{color:var(--muted);font-size:17px;margin-top:4px}
+  .early{font-size:19px;color:#5b4b00;background:#fff7d6;border-radius:10px;padding:6px 10px;margin-top:8px;display:inline-block}
+  .linkbtn{display:block;margin-top:12px;background:none;border:0;color:var(--green2);font:inherit;font-size:19px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 0}
+  .done{border:0;background:var(--soft);color:var(--green);font-size:22px;width:52px;height:52px;border-radius:14px;flex:0 0 auto;cursor:pointer}
+  #live{min-height:34px;text-align:center;font-size:22px;margin:10px 0;color:var(--green)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h2{font-size:20px;margin:0 0 10px;color:var(--muted);font-weight:700}
+  .task{font-size:26px;font-weight:800;margin-bottom:6px}
+  .when{font-size:23px;color:var(--green);font-weight:700}
+  .note{font-size:17px;color:#9a5b00;margin-top:6px}
+  .btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  button.big{flex:1 1 140px;font:inherit;font-size:22px;font-weight:800;padding:16px 10px;border-radius:16px;border:0;cursor:pointer}
+  .ok{background:var(--green2);color:#fff}
+  .sec{background:#eeeae1;color:var(--ink)}
+  .danger{background:#fde8e6;color:var(--red)}
+  label{display:block;font-size:18px;color:var(--muted);margin:12px 0 4px}
+  input,select,textarea{width:100%;font:inherit;font-size:21px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  textarea{min-height:70px;resize:vertical}
+  .typebox summary{cursor:pointer;color:var(--muted);font-size:18px;text-align:center;list-style:none}
+  .typebox summary::-webkit-details-marker{display:none}
+  ul.list{list-style:none;padding:0;margin:0}
+  ul.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+  ul.list li:first-child{border-top:0}
+  .li-task{font-size:21px;font-weight:700}
+  .li-when{font-size:17px;color:var(--muted)}
+  .del{border:0;background:#fde8e6;color:var(--red);font-size:22px;width:52px;height:52px;border-radius:14px;flex:0 0 auto;cursor:pointer}
+  .empty{color:var(--muted);font-size:18px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1b;color:#fff;padding:14px 22px;border-radius:14px;
+    font-size:20px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+  #toast.show{opacity:1}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .grid button.big{flex:none;font-size:20px;padding:16px 6px}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>مساعدي</h1>
+    <div class="today" id="today"></div>
+  </header>
+
+  <div id="setupBanner" class="banner hidden">الصفحة مش مربوطة لسا. افتح رابط الإعداد اللي وصلك مرة وحدة، وبعدها بتشتغل على طول.</div>
+  <div id="browserBanner" class="banner hidden">الميكروفون بشتغل أحسن على متصفح <b>Chrome</b>. إذا مش شغال، اكتب التذكير تحت واضغط على الميكروفون اللي بالكيبورد.</div>
+
+  <section id="snooze" class="card hidden">
+    <h2>⏰ هاد التذكير:</h2>
+    <div class="task" id="sTask"></div>
+    <div class="when" style="font-size:20px">إمتى بدك أذكرك كمان مرة؟</div>
+    <div class="grid">
+      <button class="big sec" data-min="10">بعد ١٠ دقايق</button>
+      <button class="big sec" data-min="30">بعد نص ساعة</button>
+      <button class="big sec" data-min="60">بعد ساعة</button>
+      <button class="big sec" data-min="180">بعد ٣ ساعات</button>
+      <button class="big sec" data-tomorrow="9">بكرة الصبح</button>
+      <button class="big sec" id="sVoice">🎤 احكي الوقت</button>
+    </div>
+    <div class="btns">
+      <button class="big sec" id="sPick">✏️ اختار وقت</button>
+      <button class="big ok" id="sDone">✅ خلص، تمام</button>
+    </div>
+  </section>
+
+  <section id="home">
+    <div class="mic-wrap">
+      <button id="mic" aria-label="اضغط واحكي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+      </button>
+      <div class="hint" id="hint">اضغط واحكي</div>
+      <div class="example">مثلاً: «ذكرني بكرة الساعة ١٠ اجتماع الإدارة»<br>أو: «سجّل: نحتاج كراسي زيادة بالطوارئ»</div>
+    </div>
+    <div id="live"></div>
+
+    <details class="typebox">
+      <summary>✏️ أو اكتب التذكير</summary>
+      <div class="card">
+        <textarea id="typed" placeholder="ذكرني كل يوم الساعة ٩ الصبح آخذ الدوا"></textarea>
+        <div class="btns"><button class="big ok" id="typedGo">تمام</button></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="confirm" class="card hidden">
+    <h2>رح أذكرك:</h2>
+    <div class="task" id="cTask"></div>
+    <div class="when" id="cWhen"></div>
+    <div class="early hidden" id="cEarly"></div>
+    <div class="note hidden" id="cNote"></div>
+    <button class="linkbtn hidden" id="asNoteBtn">📝 احفظها ملاحظة بدون وقت</button>
+    <button class="linkbtn hidden" id="asReminderBtn">⏰ لا، بدي تذكير بوقت</button>
+    <div class="btns">
+      <button class="big ok" id="saveBtn">✅ احفظ</button>
+      <button class="big sec" id="editBtn">✏️ عدّل</button>
+      <button class="big danger" id="cancelBtn">✖ إلغاء</button>
+    </div>
+    <div id="editor" class="hidden">
+      <label for="eTask">شو التذكير؟</label>
+      <input id="eTask" type="text">
+      <div id="eTimeFields">
+      <label for="eWhen">إمتى؟</label>
+      <input id="eWhen" type="datetime-local">
+      <label for="eRepeat">بتتكرر؟</label>
+      <select id="eRepeat">
+        <option value="none">مرة وحدة</option>
+        <option value="daily">كل يوم</option>
+        <option value="weekly">كل أسبوع</option>
+        <option value="monthly">كل شهر</option>
+      </select>
+      <label for="eEarly">نبهني قبلها؟</label>
+      <select id="eEarly">
+        <option value="0">لا</option>
+        <option value="15">قبل بربع ساعة</option>
+        <option value="30">قبل بنص ساعة</option>
+        <option value="60">قبل بساعة</option>
+        <option value="120">قبل بساعتين</option>
+      </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>التذكيرات الجاية</h2>
+    <ul class="list" id="list"><li class="empty">ما في تذكيرات.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>📝 ملاحظاتي</h2>
+    <ul class="list" id="notes"><li class="empty">ما في ملاحظات. احكي «سجّل…» وبتنحفظ هون.</li></ul>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script id="parser">
+/* ---------- Jordanian Arabic reminder parser ---------- */
+const ArParser = (() => {
+  const norm = t => t
+    .replace(/[ً-ْـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[،,؟?!؛;"«»()]/g, '').replace(/:$/, '');
+
+  const NUMW = {
+    'واحد':1,'وحده':1,'ساعه_':1,
+    'اثنين':2,'اتنين':2,'تنين':2,'ثنتين':2,'تنتين':2,'ثنين':2,
+    'ثلاث':3,'ثلاثه':3,'تلات':3,'تلاته':3,
+    'اربع':4,'اربعه':4,
+    'خمس':5,'خمسه':5,
+    'ست':6,'سته':6,
+    'سبع':7,'سبعه':7,
+    'ثمان':8,'ثماني':8,'ثمانيه':8,'تمن':8,'تمنيه':8,'تمانيه':8,'ثمنيه':8,'تماني':8,
+    'تسع':9,'تسعه':9,
+    'عشر':10,'عشره':10,
+    'احدعش':11,'احدعشر':11,'حداعش':11,'احداعش':11,'حدعش':11,'احدى عشر':11,
+    'اثنعش':12,'اثنعشر':12,'اطنعش':12,'اتنعش':12,'طنعش':12,'اثناعشر':12,'اثني عشر':12,
+    'خمسطعش':15,'خمستعش':15,'خمسطاش':15,'ربعطعش':14,'عشرين':20,'ثلاثين':30,'تلاتين':30,
+    'اربعين':40,'خمسين':50
+  };
+  const numOf = tok => {
+    if (tok == null) return null;
+    if (/^\d{1,3}$/.test(tok)) return parseInt(tok, 10);
+    let t = tok;
+    if (NUMW[t] != null) return NUMW[t];
+    if (t.startsWith('ال') && NUMW[t.slice(2)] != null) return NUMW[t.slice(2)];
+    return null;
+  };
+
+  const set = a => new Set(a);
+  const TOMORROW = set(['بكره','بكرا','غدا','الغد','وبكره','وبكرا','بكرى']);
+  const TODAY = set(['اليوم','النهارده','هاليوم']);
+  const TONIGHT = set(['الليله','هالليله']);
+  const WEEKDAY = {
+    'الاحد':0,'احد':0,
+    'الاثنين':1,'الاتنين':1,'التنين':1,'اثنين':1,'اتنين':1,'تنين':1,
+    'الثلاثاء':2,'الثلاثا':2,'التلاتا':2,'التلاتاء':2,'ثلاثاء':2,'ثلاثا':2,'تلاتا':2,
+    'الاربعاء':3,'الاربعا':3,'اربعاء':3,'اربعا':3,
+    'الخميس':4,'خميس':4,
+    'الجمعه':5,'جمعه':5,
+    'السبت':6,'سبت':6
+  };
+  const NEXT = set(['الجاي','الجايه','القادم','القادمه','الياي']);
+  const PERIOD = {};
+  ['الصبح','صبح','الصباح','صباحا','صباح','بالصبح','الفجر','فجرا','بالفجر','الصبحيه','الصبحه'].forEach(w => PERIOD[w] = 'am');
+  ['الظهر','ظهرا','الضهر','ضهرا','بالظهر','بالضهر','الظهريه','الضهريه'].forEach(w => PERIOD[w] = 'noon');
+  ['العصر','عصرا','بالعصر','عصر','العصريه'].forEach(w => PERIOD[w] = 'pm');
+  ['المغرب','مغرب','المسا','مسا','مساء','المساء','بالمسا','مساءا','العشا','العشيه','بالعشيه','المسائيه'].forEach(w => PERIOD[w] = 'eve');
+  ['بالليل','الليل','ليلا','بليل'].forEach(w => PERIOD[w] = 'night');
+  const HOURMARK = set(['الساعه','عالساعه','بالساعه','لساعه','الساعه:']);
+  const PREP = set(['على','ع','عند','في','ف','حوالي','تقريبا']);
+  const MINUNIT = set(['دقيقه','دقايق','دقائق','دقيقة']);
+  const FILL_START = set(['ذكرني','ذكريني','تذكرني','تذكريني','فكرني','فكريني','نبهني','نبهيني','بدي','بدك','انا','اني','انه','ان','لو','سمحت','ممكن','تذكير','حط','حطلي','سجل','سجلي','يا','مساعدي','من','فضلك','عشان','انو','انك','لازم_','بليز','الله','يخليك','و','على','ع','في','الساعه','يوم','كمان']);
+  const NOTE_START = set(['سجل','سجلي','اكتب','اكتبلي','ملاحظه','فكره','دون','دونلي','نوت','احفظ','احفظلي','خلي','ملاحظات']);
+  const MEETING = ['اجتماع','موعد','مقابله','لقاء','زياره','جلسه','محاضره','ميتنج','ميتينج','اجتماعات','مؤتمر','موءتمر','مناقشه'];
+  const EARLY_WORDS = set(['قبل','قبلها','قبله','وقبلها','وقبل','وقبله']);
+  const FILL_END = set(['ونبهني','نبهني','وذكرني','ذكرني','ونبهيني','لو','سمحت','الله','يخليك','بليز','من','فضلك','و','على','ع','في','الساعه','يوم','كمان','عشان']);
+
+  function parse(text, now = new Date()) {
+    const orig = text.trim().split(/\s+/).filter(Boolean);
+    const n = orig.map(norm);
+    const used = new Array(n.length).fill(false);
+    const use = (...ix) => ix.forEach(i => { if (i >= 0 && i < n.length) used[i] = true; });
+
+    let dayOffset = null, weekday = null, dom = null, offsetMs = 0, monthOffset = 0;
+    let hour = null, minute = 0, period = null, repeat = 'none', nextFlag = false, early = null;
+
+    // --- early warning: "قبلها بنص ساعة" ---
+    for (let i = 0; i < n.length; i++) {
+      if (!EARLY_WORDS.has(n[i])) continue;
+      let j = i + 1;
+      if (n[j] === 'ب') j++;
+      let tok = n[j]; if (tok == null) continue;
+      if (tok.startsWith('ب') && tok.length > 1) tok = tok.slice(1);
+      let mins = null, last = j;
+      if ((tok === 'نص' || tok === 'ربع') && n[j + 1] === 'ساعه') { mins = tok === 'نص' ? 30 : 15; last = j + 1; }
+      else if (tok === 'ساعه') { mins = 60; }
+      else if (tok === 'ساعتين') { mins = 120; }
+      else if (tok === 'دقيقتين') { mins = 2; }
+      else if (numOf(tok) != null && MINUNIT.has(n[j + 1])) { mins = numOf(tok); last = j + 1; }
+      else if (numOf(tok) != null && (n[j + 1] === 'ساعات' || n[j + 1] === 'ساعه')) { mins = numOf(tok) * 60; last = j + 1; }
+      if (mins != null) { early = mins; for (let k = i; k <= last; k++) use(k); }
+    }
+
+    // --- repeat ---
+    for (let i = 0; i < n.length; i++) {
+      const t = n[i], nx = n[i + 1];
+      if (t === 'يوميا' || t === 'يومي') { repeat = 'daily'; use(i); }
+      else if (t === 'اسبوعيا') { repeat = 'weekly'; use(i); }
+      else if (t === 'شهريا') { repeat = 'monthly'; use(i); }
+      else if (t === 'كل' && nx != null) {
+        if (nx === 'يوم') { repeat = 'daily'; use(i, i + 1); }
+        else if (nx === 'صبح') { repeat = 'daily'; period = 'am'; use(i, i + 1); }
+        else if (nx === 'مسا' || nx === 'ليله') { repeat = 'daily'; period = 'eve'; use(i, i + 1); }
+        else if (nx === 'اسبوع') { repeat = 'weekly'; use(i, i + 1); }
+        else if (nx === 'شهر') { repeat = 'monthly'; use(i, i + 1); }
+        else if (WEEKDAY[nx] != null) { repeat = 'weekly'; weekday = WEEKDAY[nx]; use(i, i + 1); }
+      }
+    }
+
+    for (let i = 0; i < n.length; i++) {
+      if (used[i]) continue;
+      const t = n[i], nx = n[i + 1], nx2 = n[i + 2];
+
+      // after tomorrow / relative "بعد ..."
+      if (t === 'بعد' && nx != null) {
+        if (TOMORROW.has(nx)) { dayOffset = 2; use(i, i + 1); continue; }
+        if (nx === 'الظهر' || nx === 'الضهر') { period = 'pm'; use(i, i + 1); continue; }
+        if (nx === 'شوي' || nx === 'شويه' || nx === 'شوي_') { offsetMs = 15 * 60e3; use(i, i + 1); continue; }
+        if ((nx === 'نص' || nx === 'ربع') && (nx2 === 'ساعه')) { offsetMs = (nx === 'نص' ? 30 : 15) * 60e3; use(i, i + 1, i + 2); continue; }
+        const half = (j) => (n[j] === 'ونص' || n[j] === 'والنص') ? [j] : (n[j] === 'و' && n[j + 1] === 'نص') ? [j, j + 1] : null;
+        if (nx === 'ساعه' || nx === 'ساعتين') {
+          let m = nx === 'ساعه' ? 60 : 120; use(i, i + 1);
+          const h = half(i + 2); if (h) { m += 30; use(...h); }
+          offsetMs = m * 60e3; continue;
+        }
+        if (nx === 'دقيقه' || nx === 'دقيقتين') { offsetMs = (nx === 'دقيقه' ? 1 : 2) * 60e3; use(i, i + 1); continue; }
+        if (nx === 'يوم' || nx === 'يومين') { dayOffset = nx === 'يوم' ? 1 : 2; use(i, i + 1); continue; }
+        if (nx === 'اسبوع' || nx === 'اسبوعين') { dayOffset = nx === 'اسبوع' ? 7 : 14; use(i, i + 1); continue; }
+        if (nx === 'شهر') { monthOffset = 1; use(i, i + 1); continue; }
+        const k = numOf(nx);
+        if (k != null && nx2 != null) {
+          if (nx2 === 'ساعات' || nx2 === 'ساعه') {
+            let m = k * 60; use(i, i + 1, i + 2);
+            const h = half(i + 3); if (h) { m += 30; use(...h); }
+            offsetMs = m * 60e3; continue;
+          }
+          if (MINUNIT.has(nx2)) { offsetMs = k * 60e3; use(i, i + 1, i + 2); continue; }
+          if (nx2 === 'ايام' || nx2 === 'يوم') { dayOffset = k; use(i, i + 1, i + 2); continue; }
+          if (nx2 === 'اسابيع' || nx2 === 'اسبوع') { dayOffset = k * 7; use(i, i + 1, i + 2); continue; }
+        }
+      }
+
+      if (TOMORROW.has(t)) { dayOffset = 1; use(i); continue; }
+      if (TODAY.has(t)) { dayOffset = 0; use(i); continue; }
+      if (TONIGHT.has(t)) { dayOffset = 0; period = period || 'eve'; use(i); continue; }
+
+      // weekday: needs "ال" prefix or preceded by يوم
+      if (WEEKDAY[t] != null && (t.startsWith('ال') || n[i - 1] === 'يوم') && !['صلاه','خطبه','صلات','سوق'].includes(n[i - 1])) {
+        weekday = WEEKDAY[t]; use(i);
+        if (n[i - 1] === 'يوم') use(i - 1);
+        if (NEXT.has(nx)) { nextFlag = true; use(i + 1); }
+        continue;
+      }
+      // day of month: "يوم 15" or "15 بالشهر"
+      if (t === 'يوم' && /^\d{1,2}$/.test(nx || '') && !MINUNIT.has(nx2) && nx2 !== 'ساعه') {
+        dom = parseInt(nx, 10); use(i, i + 1);
+        if (nx2 === 'بالشهر' || nx2 === 'الشهر') use(i + 2);
+        continue;
+      }
+      if (/^\d{1,2}$/.test(t) && (nx === 'بالشهر' || nx === 'الشهر')) { dom = parseInt(t, 10); use(i, i + 1); continue; }
+
+      // period words
+      if (PERIOD[t]) { period = PERIOD[t]; use(i); continue; }
+    }
+
+    // --- clock time ---
+    const parseTimeAt = (j) => {
+      let tok = n[j]; if (tok == null) return false;
+      let h = null, m = 0;
+      const mm = tok.match(/^(\d{1,2})[:.](\d{2})$/);
+      if (mm) { h = +mm[1]; m = +mm[2]; } else h = numOf(tok);
+      if (h == null || h > 24) return false;
+      use(j);
+      let k = j + 1;
+      const t1 = n[k], t2 = n[k + 1];
+      if (t1 === 'ونص' || t1 === 'والنص') { m += 30; use(k); }
+      else if (t1 === 'وربع' || t1 === 'والربع') { m += 15; use(k); }
+      else if (t1 === 'وثلث' || t1 === 'والثلث') { m += 20; use(k); }
+      else if (t1 === 'و' && (t2 === 'نص' || t2 === 'ربع' || t2 === 'ثلث')) { m += t2 === 'نص' ? 30 : t2 === 'ربع' ? 15 : 20; use(k, k + 1); }
+      else if (t1 === 'الا' && t2 != null) {
+        const sub = t2 === 'ربع' ? 15 : t2 === 'ثلث' ? 20 : numOf(t2);
+        if (sub != null) { h -= 1; m = 60 - sub; use(k, k + 1); if (MINUNIT.has(n[k + 2])) use(k + 2); }
+      }
+      else if (t1 === 'الاربع' || t1 === 'الاربع_') { h -= 1; m = 45; use(k); }
+      else if (t1 && t1.startsWith('و') && numOf(t1.slice(1)) != null) { m += numOf(t1.slice(1)); use(k); if (MINUNIT.has(t2)) use(k + 1); }
+      else if (t1 === 'و' && numOf(t2) != null) { m += numOf(t2); use(k, k + 1); if (MINUNIT.has(n[k + 2])) use(k + 2); }
+      if (h <= 0) h += 12;
+      hour = h; minute = m;
+      if (PREP.has(n[j - 1]) && !used[j - 1]) use(j - 1);
+      return true;
+    };
+
+    if (!offsetMs) {
+      let found = false;
+      for (let i = 0; i < n.length && !found; i++) {
+        if (HOURMARK.has(n[i]) && !used[i]) {
+          if (parseTimeAt(i + 1)) { use(i); if (PREP.has(n[i - 1])) use(i - 1); found = true; }
+        }
+      }
+      if (!found) {
+        for (let i = 0; i < n.length && !found; i++) {
+          if (used[i]) continue;
+          const isNumTok = /^\d{1,2}([:.]\d{2})?$/.test(n[i]) || (numOf(n[i]) != null && n[i] !== 'ست');
+          if (!isNumTok) continue;
+          const nearPeriod = PERIOD[n[i + 1]] || PERIOD[n[i + 2]] || (n[i + 1] && n[i + 1].startsWith('و') && PERIOD[n[i + 2]]);
+          const afterPrep = PREP.has(n[i - 1]);
+          if ((nearPeriod || (afterPrep && /^\d/.test(n[i])) || /[:.]/.test(n[i]))) {
+            if (parseTimeAt(i)) found = true;
+          }
+        }
+      }
+      // pick up a period word that sits after the time (already caught above, but mark use)
+    }
+
+    // --- resolve date ---
+    let when, timeGuessed = false, past = false;
+    if (offsetMs) {
+      when = new Date(now.getTime() + offsetMs); when.setSeconds(0, 0);
+    } else {
+      const d = new Date(now); d.setSeconds(0, 0);
+      if (repeat === 'monthly' && dom == null && dayOffset == null) dom = d.getDate();
+      const explicitDay = dayOffset != null || weekday != null || dom != null || monthOffset;
+      if (monthOffset) d.setMonth(d.getMonth() + monthOffset);
+      if (dayOffset != null) d.setDate(d.getDate() + dayOffset);
+      else if (weekday != null) {
+        let diff = (weekday - d.getDay() + 7) % 7;
+        if (diff === 0 && nextFlag) diff = 7;
+        d.setDate(d.getDate() + diff);
+      } else if (dom != null) {
+        d.setDate(dom);
+        const sod = new Date(now); sod.setHours(0, 0, 0, 0);
+        if (d < sod) d.setMonth(d.getMonth() + 1);
+      }
+      let ambiguous = false;
+      if (hour != null) {
+        let H = hour;
+        if (hour >= 13) H = hour;
+        else if (period === 'am') H = hour === 12 ? 0 : hour;
+        else if (period === 'noon') H = hour <= 5 ? hour + 12 : hour;
+        else if (period === 'pm') H = hour < 12 ? hour + 12 : hour;
+        else if (period === 'eve') H = hour === 12 ? 24 : (hour <= 3 ? hour + 24 : (hour < 12 ? hour + 12 : hour));
+        else if (period === 'night') H = hour === 12 ? 24 : (hour <= 4 ? hour + 24 : (hour < 12 ? hour + 12 : hour));
+        else { // no period word
+          if (hour >= 1 && hour <= 6) H = hour + 12;
+          else if (hour >= 7 && hour <= 11) { H = hour; ambiguous = true; }
+          else H = hour;
+        }
+        d.setHours(H, minute, 0, 0);
+      } else if (period) {
+        const def = { am: 9, noon: 13, pm: 16, eve: 19, night: 21 }[period];
+        d.setHours(def, 0, 0, 0); timeGuessed = true;
+      } else {
+        d.setHours(9, 0, 0, 0); timeGuessed = true;
+      }
+      if (d <= now) {
+        if (ambiguous && new Date(d.getTime() + 12 * 3600e3) > now && (dayOffset == null || dayOffset === 0) && weekday == null) {
+          d.setHours(d.getHours() + 12);
+        } else if (!explicitDay) {
+          d.setDate(d.getDate() + 1);
+        } else if (weekday != null) {
+          d.setDate(d.getDate() + 7);
+        } else if (repeat === 'monthly') {
+          d.setMonth(d.getMonth() + 1);
+        } else if (repeat !== 'none') {
+          d.setDate(d.getDate() + (repeat === 'weekly' ? 7 : 1));
+        } else past = true;
+      }
+      when = d;
+    }
+
+    // --- task text ---
+    let rest = orig.filter((_, i) => !used[i]);
+    let restN = rest.map(norm);
+    while (restN.length && FILL_START.has(restN[0])) { rest.shift(); restN.shift(); }
+    while (restN.length && FILL_END.has(restN[restN.length - 1])) { rest.pop(); restN.pop(); }
+    if (rest.length && /^بال/.test(restN[0])) rest[0] = rest[0].replace(/^ب/, '');
+    let task = rest.join(' ').trim();
+    if (!task) task = text.trim();
+
+    const understood = !!(offsetMs || hour != null || period || dayOffset != null || weekday != null || dom != null || monthOffset || repeat !== 'none');
+
+    // --- note (no time): "سجّل: ..." ---
+    let kind = 'reminder';
+    const firstReal = n.findIndex(t => t !== 'يا' && t !== 'مساعدي');
+    if (!understood && firstReal >= 0 && NOTE_START.has(n[firstReal])) {
+      kind = 'note';
+      let r2 = orig.slice(firstReal + 1), r2n = n.slice(firstReal + 1);
+      while (r2n.length && (['ملاحظه','لي','عندك','انه','ان','انو','هاي','هاد'].includes(r2n[0]) || r2n[0] === '')) { r2.shift(); r2n.shift(); }
+      task = r2.join(' ').replace(/^[:：\s]+/, '').trim() || task;
+    }
+
+    // --- automatic early warning for meetings ---
+    if (early == null && kind === 'reminder' && hour != null && !offsetMs
+        && n.some((t, i) => !used[i] && MEETING.some(w => t.includes(w)))) early = 30;
+    if (offsetMs && offsetMs < 45 * 60e3) early = null;
+
+    return { task, when, repeat, timeGuessed, understood, past, kind, early: early || 0 };
+  }
+
+  const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const MONTHS = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+  function periodName(H) {
+    if (H < 5) return 'بالليل';
+    if (H < 12) return 'الصبح';
+    if (H < 14) return 'الظهر';
+    if (H < 18) return 'العصر';
+    return 'المسا';
+  }
+  function fmtTime(d) {
+    const H = d.getHours(), m = d.getMinutes();
+    const h12 = H % 12 === 0 ? 12 : H % 12;
+    return `الساعة ${h12}:${String(m).padStart(2, '0')} ${periodName(H)}`;
+  }
+  function fmtDay(d, now = new Date()) {
+    const a = new Date(now); a.setHours(0, 0, 0, 0);
+    const b = new Date(d); b.setHours(0, 0, 0, 0);
+    const diff = Math.round((b - a) / 86400e3);
+    const dateStr = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    if (diff === 0) return 'اليوم';
+    if (diff === 1) return `بكرة ${DAYS[d.getDay()]}`;
+    if (diff === 2) return `بعد بكرة ${DAYS[d.getDay()]}`;
+    return `${DAYS[d.getDay()]} ${dateStr}`;
+  }
+  function fmtWhen(d, repeat = 'none', now = new Date()) {
+    if (repeat === 'daily') return `كل يوم ${fmtTime(d)}`;
+    if (repeat === 'weekly') return `كل يوم ${DAYS[d.getDay()]} ${fmtTime(d)}`;
+    if (repeat === 'monthly') return `كل شهر يوم ${d.getDate()}، ${fmtTime(d)}`;
+    return `${fmtDay(d, now)}، ${fmtTime(d)}`;
+  }
+  function fmtEarly(m) {
+    return { 10: '١٠ دقايق', 15: 'ربع ساعة', 30: 'نص ساعة', 60: 'ساعة', 120: 'ساعتين' }[m] || (m + ' دقيقة');
+  }
+  return { parse, fmtWhen, fmtDay, fmtTime, fmtEarly, norm };
+})();
+if (typeof module !== 'undefined') module.exports = ArParser;
+</script>
+
+<script>
+/* ---------- app ---------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+// one-time setup link: index.html#u=<backend url>&k=<key>
+(function readSetup() {
+  if (location.hash.length > 1) {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (p.get('u') && p.get('k')) {
+      store.set('backend', p.get('u')); store.set('key', p.get('k'));
+      history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(() => toast('تمام، الصفحة صارت مربوطة ✅'), 300);
+    }
+  }
+})();
+const cfg = () => ({ u: store.get('backend'), k: store.get('key') });
+
+function toast(msg, ms = 2600) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function say(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-JO';
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+    if (v) u.voice = v; else return;
+    u.rate = 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+async function api(params) {
+  const { u, k } = cfg();
+  if (!u || !k) throw new Error('not-configured');
+  const qs = new URLSearchParams({ ...params, k });
+  const res = await fetch(`${u}?${qs.toString()}`, { method: 'GET', redirect: 'follow' });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'error');
+  return data;
+}
+
+(function showToday() {
+  const d = new Date();
+  const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  $('today').textContent = `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+})();
+if (!cfg().u) $('setupBanner').classList.remove('hidden');
+
+/* ----- speech ----- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, finalText = '';
+if (!SR) $('browserBanner').classList.remove('hidden');
+
+$('mic').addEventListener('click', () => {
+  if (!SR) { document.querySelector('.typebox').open = true; $('typed').focus(); return; }
+  if (listening) { rec && rec.stop(); return; }
+  finalText = '';
+  rec = new SR();
+  rec.lang = 'ar-JO';
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => { listening = true; $('mic').classList.add('listening'); $('hint').textContent = 'عم بسمعك… احكي'; $('live').textContent = ''; };
+  rec.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) finalText += r[0].transcript + ' ';
+      else interim += r[0].transcript;
+    }
+    $('live').textContent = (finalText + interim).trim();
+  };
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('لازم تسمح للصفحة تستخدم الميكروفون');
+    else if (e.error === 'no-speech') toast('ما سمعت إشي، جرّب كمان مرة');
+    else if (e.error === 'network') toast('في مشكلة بالإنترنت');
+  };
+  rec.onend = () => {
+    listening = false; $('mic').classList.remove('listening'); $('hint').textContent = 'اضغط واحكي';
+    const t = (finalText || $('live').textContent).trim();
+    if (t) handleText(t);
+  };
+  try { rec.start(); } catch (e) { toast('الميكروفون مش جاهز، جرّب كمان مرة'); }
+});
+
+$('typedGo').addEventListener('click', () => {
+  const t = $('typed').value.trim(); if (!t) return;
+  handleText(t);
+});
+
+/* ----- confirm ----- */
+let draft = null;
+const toLocalInput = d => {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+function handleText(text) {
+  const r = ArParser.parse(text, new Date());
+  draft = snoozeItem
+    ? { task: snoozeItem.text, when: r.when, repeat: 'none', snoozeId: snoozeItem.id, kind: 'reminder', early: 0 }
+    : { task: r.task, when: r.when, repeat: r.repeat, kind: r.kind, early: r.early };
+  $('editor').classList.add('hidden');
+  renderDraft();
+  const note = $('cNote');
+  note.classList.add('hidden');
+  $('asNoteBtn').classList.toggle('hidden', !!snoozeItem || r.kind === 'note' || (r.understood && !r.timeGuessed));
+  if (r.kind === 'note') {
+    // nothing else to check
+  } else if (!r.understood) {
+    note.textContent = 'ما فهمت الوقت منيح، اختاره من تحت.';
+    note.classList.remove('hidden'); openEditor();
+  } else if (r.timeGuessed) {
+    note.textContent = 'ما حكيت ساعة معينة، حطيتها ' + ArParser.fmtTime(r.when) + '. إذا بدك غيّرها اضغط «عدّل».';
+    note.classList.remove('hidden');
+  } else if (r.past) {
+    note.textContent = 'هاد الوقت فات! اضغط «عدّل» وغيّره.';
+    note.classList.remove('hidden');
+  }
+  $('confirm').classList.remove('hidden');
+  $('confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (draft.kind === 'note') say('رح أسجّل ملاحظة: ' + draft.task);
+  else say('رح أذكرك ' + draft.task + '، ' + ArParser.fmtWhen(draft.when, draft.repeat));
+}
+
+function renderDraft() {
+  const isNote = draft.kind === 'note';
+  document.querySelector('#confirm h2').textContent = isNote ? 'رح أسجّل ملاحظة:' : 'رح أذكرك:';
+  $('cTask').textContent = draft.task;
+  $('cWhen').textContent = isNote ? '📝 بدون وقت، بتلاقيها تحت بـ«ملاحظاتي»' : '🕒 ' + ArParser.fmtWhen(draft.when, draft.repeat);
+  $('cEarly').textContent = '🔔 ونبهك قبلها ب' + ArParser.fmtEarly(draft.early);
+  $('cEarly').classList.toggle('hidden', isNote || !draft.early);
+  $('asReminderBtn').classList.toggle('hidden', !isNote);
+  $('eTimeFields').classList.toggle('hidden', isNote);
+}
+$('asNoteBtn').addEventListener('click', () => {
+  draft.kind = 'note'; draft.early = 0; $('cNote').classList.add('hidden'); $('asNoteBtn').classList.add('hidden'); renderDraft();
+});
+$('asReminderBtn').addEventListener('click', () => {
+  draft.kind = 'reminder';
+  if (!draft.when || draft.when <= new Date()) { const d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0); draft.when = d; }
+  renderDraft(); openEditor();
+});
+function openEditor() {
+  $('eTask').value = draft.task;
+  $('eWhen').value = toLocalInput(draft.when);
+  $('eRepeat').value = draft.repeat;
+  $('eEarly').value = String([0, 15, 30, 60, 120].includes(draft.early) ? draft.early : 0);
+  $('editor').classList.remove('hidden');
+}
+$('editBtn').addEventListener('click', openEditor);
+['eTask', 'eWhen', 'eRepeat', 'eEarly'].forEach(id => $(id).addEventListener('input', () => {
+  draft.task = $('eTask').value.trim() || draft.task;
+  if ($('eWhen').value) draft.when = new Date($('eWhen').value);
+  draft.repeat = $('eRepeat').value;
+  draft.early = Number($('eEarly').value) || 0;
+  renderDraft();
+  $('cNote').classList.add('hidden');
+}));
+function closeConfirm() {
+  $('confirm').classList.add('hidden'); $('editor').classList.add('hidden');
+  $('live').textContent = ''; $('typed').value = ''; draft = null;
+}
+$('cancelBtn').addEventListener('click', closeConfirm);
+
+$('saveBtn').addEventListener('click', async () => {
+  if (!draft) return;
+  if (draft.kind !== 'note' && draft.when <= new Date()) { toast('هاد الوقت فات، غيّره'); openEditor(); return; }
+  const btn = $('saveBtn'); btn.disabled = true; btn.textContent = '…';
+  try {
+    if (draft.snoozeId) await api({ action: 'snooze', id: draft.snoozeId, due: String(draft.when.getTime()) });
+    else if (draft.kind === 'note') await api({ action: 'add', kind: 'note', text: draft.task });
+    else await api({ action: 'add', text: draft.task, due: String(draft.when.getTime()), repeat: draft.repeat, early: String(draft.early || 0) });
+    const wasNote = draft.kind === 'note';
+    if (draft.snoozeId) endSnooze();
+    toast(wasNote ? 'تمام ✅ انحفظت الملاحظة' : 'تمام ✅ رح يوصلك واتساب بالوقت');
+    say('تمام، انحفظ');
+    closeConfirm(); loadList();
+  } catch (e) {
+    toast(e.message === 'not-configured' ? 'الصفحة مش مربوطة، افتح رابط الإعداد' : 'ما انحفظ، تأكد من الإنترنت وجرّب كمان مرة', 4000);
+  } finally { btn.disabled = false; btn.textContent = '✅ احفظ'; }
+});
+
+/* ----- snooze (opened from the link in the WhatsApp reminder) ----- */
+let snoozeItem = null;
+function endSnooze() {
+  snoozeItem = null;
+  $('snooze').classList.add('hidden');
+  history.replaceState(null, '', location.pathname);
+}
+async function doSnooze(when) {
+  if (!snoozeItem) return;
+  try {
+    await api({ action: 'snooze', id: snoozeItem.id, due: String(when.getTime()) });
+    toast('تمام ✅ رح أذكرك ' + ArParser.fmtWhen(when, 'none'), 3500);
+    say('تمام، رح أذكرك ' + ArParser.fmtWhen(when, 'none'));
+    endSnooze(); loadList();
+  } catch (e) { toast('ما زبط، تأكد من الإنترنت وجرّب كمان مرة', 4000); }
+}
+(async function openSnooze() {
+  const id = new URLSearchParams(location.search).get('r');
+  if (!id || !cfg().u) return;
+  try {
+    const { item } = await api({ action: 'get', id });
+    snoozeItem = item;
+    $('sTask').textContent = item.text;
+    $('snooze').classList.remove('hidden');
+  } catch (e) { toast('ما لقيت هاد التذكير'); history.replaceState(null, '', location.pathname); }
+})();
+document.querySelectorAll('#snooze [data-min]').forEach(b => b.addEventListener('click', () => {
+  const d = new Date(Date.now() + Number(b.dataset.min) * 60e3); d.setSeconds(0, 0); doSnooze(d);
+}));
+document.querySelector('#snooze [data-tomorrow]').addEventListener('click', () => {
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); doSnooze(d);
+});
+$('sVoice').addEventListener('click', () => { $('hint').textContent = 'احكي الوقت، مثلاً «الساعة ٥ العصر»'; $('mic').click(); });
+$('sPick').addEventListener('click', () => {
+  const d = new Date(Date.now() + 3600e3); d.setSeconds(0, 0);
+  draft = { task: snoozeItem.text, when: d, repeat: 'none', snoozeId: snoozeItem.id, kind: 'reminder', early: 0 };
+  renderDraft(); $('cNote').classList.add('hidden');
+  $('confirm').classList.remove('hidden'); openEditor();
+  $('confirm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('sDone').addEventListener('click', () => { endSnooze(); toast('تمام 👍'); });
+
+/* ----- list ----- */
+async function loadList() {
+  const ul = $('list');
+  if (!cfg().u) return;
+  try {
+    const { items } = await api({ action: 'list' });
+    const notes = items.filter(it => it.kind === 'note');
+    const rems = items.filter(it => it.kind !== 'note');
+    renderNotes(notes);
+    ul.innerHTML = '';
+    if (!rems.length) { ul.innerHTML = '<li class="empty">ما في تذكيرات.</li>'; return; }
+    rems.forEach(it => {
+      const li = document.createElement('li');
+      const box = document.createElement('div');
+      const a = document.createElement('div'); a.className = 'li-task'; a.textContent = it.text;
+      const b = document.createElement('div'); b.className = 'li-when';
+      b.textContent = ArParser.fmtWhen(new Date(Number(it.due)), it.repeat) + (it.early ? '  🔔' : '');
+      box.append(a, b);
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.setAttribute('aria-label', 'احذف');
+      del.onclick = async () => {
+        if (!confirm('بدك تحذف هاد التذكير؟\n' + it.text)) return;
+        try { await api({ action: 'delete', id: it.id }); toast('انحذف'); loadList(); }
+        catch (e) { toast('ما انحذف، جرّب كمان مرة'); }
+      };
+      li.append(box, del); ul.append(li);
+    });
+  } catch (e) {
+    ul.innerHTML = '<li class="empty">ما قدرت أجيب التذكيرات (تأكد من الإنترنت).</li>';
+  }
+}
+function renderNotes(notes) {
+  const ul = $('notes');
+  ul.innerHTML = '';
+  if (!notes.length) { ul.innerHTML = '<li class="empty">ما في ملاحظات. احكي «سجّل…» وبتنحفظ هون.</li>'; return; }
+  notes.forEach(it => {
+    const li = document.createElement('li');
+    const a = document.createElement('div'); a.className = 'li-task'; a.textContent = it.text;
+    const done = document.createElement('button'); done.className = 'done'; done.textContent = '✓'; done.setAttribute('aria-label', 'خلصت');
+    done.onclick = async () => {
+      if (!confirm('خلصت من هاي الملاحظة؟ رح تنشال من القائمة.\n' + it.text)) return;
+      try { await api({ action: 'delete', id: it.id }); toast('تمام 👍'); loadList(); }
+      catch (e) { toast('ما زبط، جرّب كمان مرة'); }
+    };
+    li.append(a, done); ul.append(li);
+  });
+}
+loadList();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadList(); });
+</script>
+</body>
+</html>
