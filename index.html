@@ -681,7 +681,7 @@ $('saveBtn').addEventListener('click', async () => {
     else await api({ action: 'add', text: draft.task, due: String(draft.when.getTime()), repeat: draft.repeat, early: String(draft.early || 0) });
     const wasNote = draft.kind === 'note';
     if (draft.snoozeId) endSnooze();
-    toast(wasNote ? 'تمام ✅ انحفظت الملاحظة' : 'تمام ✅ رح يوصلك واتساب بالوقت');
+    toast(wasNote ? 'تمام ✅ انحفظت الملاحظة' : 'تمام ✅ رح يوصلك إيميل بالوقت');
     say('تمام، انحفظ');
     closeConfirm(); loadList();
   } catch (e) {
@@ -689,7 +689,7 @@ $('saveBtn').addEventListener('click', async () => {
   } finally { btn.disabled = false; btn.textContent = '✅ احفظ'; }
 });
 
-/* ----- snooze (opened from the link in the WhatsApp reminder) ----- */
+/* ----- snooze (opened from the «وقت تاني» button in the reminder email) ----- */
 let snoozeItem = null;
 function endSnooze() {
   snoozeItem = null;
